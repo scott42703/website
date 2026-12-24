@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { playableTracks, type Track } from "@/data/music";
+import { playableTracks, queueFor, type Track } from "@/data/music";
 import { assetPath } from "./asset";
 
 /**
@@ -45,6 +45,24 @@ interface PlayerApi {
 
 const MusicContext = createContext<PlayerApi | null>(null);
 
+/** Slack for a seek that lands a frame short of a cue point. */
+const CUE_SLACK = 0.05;
+
+/** The track sounding at `position` in the file `track` belongs to. */
+function trackAt(track: Track, position: number): Track {
+  if (!track.segment) return track;
+  const at = position + CUE_SLACK;
+  return (
+    queueFor(track).find(
+      (t) =>
+        t.src === track.src &&
+        t.segment &&
+        at >= t.segment.start &&
+        at < t.segment.end,
+    ) ?? track
+  );
+}
+
 /**
  * One audio element for the whole desktop, owned above the window layer so
  * playback survives closing and reopening the Music window, the way it would
@@ -69,6 +87,30 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     return audioRef.current;
   }, []);
 
+  // The listeners below outlive any one render, so they read the current
+  // track from here rather than from state.
+  const currentRef = useRef<Track | null>(null);
+  /** The file the element has loaded, which several tracks may share. */
+  const loadedSrcRef = useRef<string | null>(null);
+  /** A cue point waiting for the file's metadata before it can be applied. */
+  const pendingCueRef = useRef<number | null>(null);
+
+  const select = useCallback((track: Track) => {
+    currentRef.current = track;
+    setCurrent(track);
+    setTime(0);
+    setDuration(track.duration ?? 0);
+  }, []);
+
+  const moveTo = useCallback(
+    (position: number) => {
+      const el = getAudio();
+      if (el.readyState === 0) pendingCueRef.current = position;
+      else el.currentTime = position;
+    },
+    [getAudio],
+  );
+
   const externalRef = useRef<ExternalPlayer | null>(null);
 
   const registerExternal = useCallback((player: ExternalPlayer | null) => {
@@ -90,27 +132,28 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       if (!track.src) return;
       silenceExternal();
       const el = getAudio();
-      if (current?.id !== track.id) {
-        el.src = assetPath(track.src);
-        setCurrent(track);
-        setTime(0);
-        setDuration(track.duration ?? 0);
+      if (currentRef.current?.id !== track.id) {
+        if (loadedSrcRef.current !== track.src) {
+          loadedSrcRef.current = track.src;
+          pendingCueRef.current = null;
+          el.src = assetPath(track.src);
+        }
+        select(track);
+        // A fresh element already sits at zero; only shared files need a cue.
+        if (track.segment) moveTo(track.segment.start);
       }
       setLoading(true);
       void el.play().catch(() => setLoading(false));
     },
-    [current?.id, getAudio, silenceExternal],
+    [getAudio, moveTo, select, silenceExternal],
   );
 
   const advance = useCallback(
     (delta: number) => {
-      if (playableTracks.length === 0) return;
-      const index = current
-        ? playableTracks.findIndex((t) => t.id === current.id)
-        : -1;
-      const nextIndex =
-        (index + delta + playableTracks.length) % playableTracks.length;
-      play(playableTracks[nextIndex]);
+      const queue = queueFor(current);
+      if (queue.length === 0) return;
+      const index = current ? queue.findIndex((t) => t.id === current.id) : -1;
+      play(queue[(index + delta + queue.length) % queue.length]);
     },
     [current, play],
   );
@@ -124,9 +167,28 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = getAudio();
-    const onTime = () => setTime(el.currentTime);
-    const onDuration = () =>
+    const onTime = () => {
+      const track = currentRef.current;
+      if (!track?.segment) {
+        setTime(el.currentTime);
+        return;
+      }
+      // Mid-seek the position still belongs to wherever we came from.
+      if (el.seeking || pendingCueRef.current !== null) return;
+      // Crossing a cue point only changes what the display says. The audio is
+      // one file and simply keeps going.
+      const sounding = trackAt(track, el.currentTime);
+      if (sounding.id !== track.id) select(sounding);
+      setTime(Math.max(0, el.currentTime - (sounding.segment?.start ?? 0)));
+    };
+    const onDuration = () => {
+      if (pendingCueRef.current !== null) {
+        el.currentTime = pendingCueRef.current;
+        pendingCueRef.current = null;
+      }
+      if (currentRef.current?.segment) return;
       setDuration(Number.isFinite(el.duration) ? el.duration : 0);
+    };
     const onPlay = () => {
       setPlaying(true);
       setLoading(false);
@@ -136,6 +198,14 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     const onPlaying = () => setLoading(false);
     const onEnded = () => {
       setPlaying(false);
+      const track = currentRef.current;
+      if (track?.segment) {
+        // The unmarked album ends rather than looping. Leave it cued at the
+        // top so pressing play starts it over.
+        select(queueFor(track)[0]);
+        el.currentTime = 0;
+        return;
+      }
       advanceRef.current(1);
     };
     const onError = () => {
@@ -165,7 +235,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       el.removeEventListener("error", onError);
       el.pause();
     };
-  }, [getAudio]);
+  }, [getAudio, select]);
 
   const toggle = useCallback(() => {
     const el = getAudio();
@@ -184,9 +254,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   const previous = useCallback(() => {
     const el = getAudio();
+    const start = currentRef.current?.segment?.start ?? 0;
     // Restart the track first, like every music player ever made.
-    if (el.currentTime > 3) {
-      el.currentTime = 0;
+    if (el.currentTime - start > 3) {
+      el.currentTime = start;
       return;
     }
     advance(-1);
@@ -198,10 +269,20 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     (seconds: number) => {
       const el = getAudio();
       if (!Number.isFinite(seconds)) return;
+      const segment = currentRef.current?.segment;
+      if (segment) {
+        const length = segment.end - segment.start;
+        // Stop just short of the end, so dragging the slider all the way over
+        // still plays through the join.
+        const within = Math.max(0, Math.min(seconds, length - 2 * CUE_SLACK));
+        moveTo(segment.start + within);
+        setTime(within);
+        return;
+      }
       el.currentTime = Math.max(0, Math.min(seconds, el.duration || seconds));
       setTime(el.currentTime);
     },
-    [getAudio],
+    [getAudio, moveTo],
   );
 
   const setVolume = useCallback(

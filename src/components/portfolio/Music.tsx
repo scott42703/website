@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   formatDuration,
+  HIDDEN_ALBUM_ID,
+  hiddenAlbumName,
+  hiddenTracks,
   musicCollections,
   tracks as allTracks,
   tracksInCollection,
@@ -126,6 +129,7 @@ export function Music() {
   const [view, setView] = useState<ViewId>("all");
   const [embedded, setEmbedded] = useState<Track | null>(null);
   const player = useMusic();
+  const unmarked = view === HIDDEN_ALBUM_ID;
 
   const visible = useMemo(
     () => (view === "all" ? allTracks : tracksInCollection(view)),
@@ -140,7 +144,9 @@ export function Music() {
         });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      className={`flex min-h-0 flex-1 flex-col ${unmarked ? "unmarked" : ""}`}
+    >
       <NowPlayingBar />
 
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
@@ -168,33 +174,95 @@ export function Music() {
           </ul>
         </nav>
 
-        <div className="retro-scroll min-w-0 flex-1 overflow-y-auto">
-          <div className="px-5 pt-5 pb-2 sm:px-6">
-            <h2 className="display-tight text-[22px] leading-tight font-semibold text-[var(--ink)]">
-              {heading.name}
-            </h2>
-            {heading.description && (
-              <p className="mt-1 text-[13px] text-[var(--ink-soft)]">
-                {heading.description}
-              </p>
-            )}
+        {unmarked ? (
+          <UnmarkedAlbum />
+        ) : (
+          <div className="retro-scroll min-w-0 flex-1 overflow-y-auto">
+            <div className="px-5 pt-5 pb-2 sm:px-6">
+              <h2 className="display-tight text-[22px] leading-tight font-semibold text-[var(--ink)]">
+                {heading.name}
+              </h2>
+              {heading.description && (
+                <p className="mt-1 text-[13px] text-[var(--ink-soft)]">
+                  {heading.description}
+                </p>
+              )}
+            </div>
+
+            {embedded && <SoundCloudPlayer key={embedded.id} track={embedded} />}
+
+            <TrackTable
+              tracks={visible}
+              onPlay={player.play}
+              onSelectEmbed={(t) =>
+                // Opening a player is not starting it, so nothing is paused
+                // here. The embed's own PLAY event handles the handover.
+                setEmbedded((prev) => (prev?.id === t.id ? null : t))
+              }
+              embeddedId={embedded?.id ?? null}
+              onOpenUnmarked={
+                view === "all" ? () => setView(HIDDEN_ALBUM_ID) : undefined
+              }
+            />
           </div>
-
-          {embedded && <SoundCloudPlayer key={embedded.id} track={embedded} />}
-
-          <TrackTable
-            tracks={visible}
-            onPlay={player.play}
-            onSelectEmbed={(t) =>
-              // Opening a player is not starting it, so nothing is paused
-              // here. The embed's own PLAY event handles the handover.
-              setEmbedded((prev) => (prev?.id === t.id ? null : t))
-            }
-            embeddedId={embedded?.id ?? null}
-          />
-        </div>
+        )}
       </div>
     </div>
+  );
+}
+
+/**
+ * The album with no name. The room gets warmer as it goes: the glow behind
+ * the mark steps up with each track, and only breathes while it is sounding.
+ */
+function UnmarkedAlbum() {
+  const player = useMusic();
+  const index = hiddenTracks.findIndex((t) => t.id === player.current?.id);
+
+  return (
+    <section
+      aria-label="Unmarked album"
+      data-heat={index + 1}
+      data-sounding={index >= 0 && player.playing ? "true" : undefined}
+      className="unmarked-room retro-scroll min-w-0 flex-1 overflow-y-auto px-5 pb-8 sm:px-10"
+    >
+      <h2 className="unmarked-face pt-6 pb-5 text-center text-[104px] leading-[1.15] sm:text-[120px]">
+        {hiddenAlbumName}
+      </h2>
+
+      <ol className="mx-auto max-w-[460px]">
+        {hiddenTracks.map((track, i) => {
+          const isCurrent = i === index;
+          const isPlaying = isCurrent && player.playing;
+          return (
+            <li key={track.id} className="hairline-b last:border-b-0">
+              <button
+                type="button"
+                onClick={() =>
+                  isPlaying ? player.toggle() : player.play(track)
+                }
+                aria-label={
+                  isPlaying ? `Pause track ${i + 1}` : `Play track ${i + 1}`
+                }
+                className={`flex w-full items-center gap-4 px-2 py-3 text-left text-[15px] transition-colors ${
+                  isCurrent
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                }`}
+              >
+                <span className="unmarked-face flex-1 text-[17px]">
+                  {track.title}
+                </span>
+                {isPlaying && <EqualiserBars />}
+                <span className="tabular shrink-0 text-[13px] text-[var(--ink-faint)]">
+                  {formatDuration(track.duration)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -230,11 +298,14 @@ function TrackTable({
   onPlay,
   onSelectEmbed,
   embeddedId,
+  onOpenUnmarked,
 }: {
   tracks: Track[];
   onPlay: (t: Track) => void;
   onSelectEmbed: (t: Track) => void;
   embeddedId: string | null;
+  /** When given, the list ends with one more row that is not quite a track. */
+  onOpenUnmarked?: () => void;
 }) {
   const player = useMusic();
   // Touch has no hover and no natural double-tap, so on a phone the whole row
@@ -423,6 +494,27 @@ function TrackTable({
             </tr>
           );
         })}
+
+        {onOpenUnmarked && (
+          <tr
+            onClick={onOpenUnmarked}
+            className="cursor-pointer transition-colors hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]"
+          >
+            <td />
+            <td className="px-2 py-1.5" colSpan={4}>
+              <button
+                type="button"
+                aria-label="Unmarked album"
+                className="flex items-center gap-2.5 text-[13.5px] font-medium text-[var(--ink-faint)]"
+              >
+                <span aria-hidden>
+                  <TrackArt track={hiddenTracks[0]} size={30} />
+                </span>
+                {hiddenAlbumName}
+              </button>
+            </td>
+          </tr>
+        )}
       </tbody>
     </table>
   );

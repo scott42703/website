@@ -1,4 +1,4 @@
-import type { Track } from "@/data/music";
+import { HIDDEN_ALBUM_ID, hiddenAlbumName, type Track } from "@/data/music";
 
 /**
  * Generated cover art. The two colours come from the track's own data, and
@@ -21,6 +21,31 @@ export function TrackArt({
   const cx = 30 + (seed % 40);
   const cy = 34 + ((seed * 7) % 34);
   const gradientId = `art-${track.id}`;
+
+  if (track.collectionId === HIDDEN_ALBUM_ID) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={`Cover art for ${track.title}`}
+        className={`shrink-0 rounded-[5px] ${className}`}
+      >
+        <rect width="100" height="100" fill={from} />
+        <text
+          x="50"
+          y="76"
+          textAnchor="middle"
+          fill={to}
+          fontSize="76"
+          className="unmarked-face"
+        >
+          {hiddenAlbumName}
+        </text>
+      </svg>
+    );
+  }
 
   return (
     <svg

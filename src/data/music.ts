@@ -20,6 +20,12 @@ export interface Track {
   /** Two colours for the generated cover art. */
   art: [string, string];
   collectionId: string;
+  /**
+   * Set when several tracks share one continuous file. Seconds into `src`
+   * where this track begins and ends. The player moves from one to the next
+   * without touching the audio, which is what makes the joins seamless.
+   */
+  segment?: { start: number; end: number };
 }
 
 export interface Collection {
@@ -125,12 +131,62 @@ export const tracks: Track[] = [
   },
 ];
 
+/**
+ * The unmarked album. Kept out of `tracks` on purpose, so it never shows up in
+ * All Music, the normal play queue, or the text version of the site.
+ *
+ * The tracks are numbered, not named, and that is deliberate.
+ *
+ * All three live in one file. The cue points are the exact sample
+ * counts of the source renders at 44.1 kHz, so a boundary here is the
+ * boundary in the audio.
+ */
+export const HIDDEN_ALBUM_ID = "unmarked";
+export const hiddenAlbumName = "?";
+
+const FIRST_END = 10965700 / 44100;
+const SECOND_END = (10965700 + 8962003) / 44100;
+const THIRD_END = 31287598 / 44100;
+
+function hiddenTrack(
+  id: string,
+  title: string,
+  start: number,
+  end: number,
+): Track {
+  return {
+    id,
+    title,
+    artist: hiddenAlbumName,
+    credit: "Written and produced by Scott Alessio",
+    year: "2026",
+    src: "/music/unmarked.mp3",
+    embedUrl: null,
+    sourceUrl: null,
+    duration: end - start,
+    art: ["#050304", "#8f1d2e"],
+    collectionId: HIDDEN_ALBUM_ID,
+    segment: { start, end },
+  };
+}
+
+export const hiddenTracks: Track[] = [
+  hiddenTrack("unmarked-1", "I", 0, FIRST_END),
+  hiddenTrack("unmarked-2", "II", FIRST_END, SECOND_END),
+  hiddenTrack("unmarked-3", "III", SECOND_END, THIRD_END),
+];
+
 export function tracksInCollection(collectionId: string): Track[] {
   return tracks.filter((t) => t.collectionId === collectionId);
 }
 
 /** Only locally hosted tracks take part in the play queue. */
 export const playableTracks = tracks.filter((t) => t.src);
+
+/** What next and previous step through. The unmarked album is its own queue. */
+export function queueFor(track: Track | null): Track[] {
+  return track?.collectionId === HIDDEN_ALBUM_ID ? hiddenTracks : playableTracks;
+}
 
 export function formatDuration(seconds: number | null): string {
   if (seconds == null || !Number.isFinite(seconds)) return "";

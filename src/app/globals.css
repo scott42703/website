@@ -357,6 +357,78 @@ body.is-dragging * {
 }
 
 /* ============================================================
+   The unmarked album
+   Opening it re-tokens the whole Music window, in either theme,
+   title bar included, so nothing around the album stays lit.
+   ============================================================ */
+
+.unmarked,
+[role="dialog"]:has(.unmarked) {
+  color-scheme: dark;
+
+  --titlebar: #0a0708;
+  --sidebar: #070506;
+  --surface-sunken: #120c0d;
+  --hairline: rgba(255, 214, 214, 0.1);
+  --hairline-strong: rgba(255, 214, 214, 0.18);
+  --ink: #f1e6e6;
+  --ink-soft: #b5a3a4;
+  --ink-faint: #93807f;
+  --accent: #d4485a;
+  --accent-ink: #140406;
+}
+
+.unmarked-face {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: 700;
+}
+
+.unmarked-room {
+  --heat: 0.12;
+  position: relative;
+  isolation: isolate;
+  background: #050304;
+}
+
+.unmarked-room[data-heat="2"] {
+  --heat: 0.25;
+}
+
+.unmarked-room[data-heat="3"] {
+  --heat: 0.5;
+}
+
+.unmarked-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 75% 85% at 50% 100%,
+    rgba(190, 16, 42, 0.62),
+    transparent
+  );
+  opacity: var(--heat);
+  transition: opacity 3s ease;
+}
+
+.unmarked-room > h2 {
+  color: #050304;
+  -webkit-text-stroke: 1px #4a0f19;
+  text-shadow: 0 0 34px rgba(216, 30, 58, 0.28);
+}
+
+@keyframes unmarked-breathe {
+  50% {
+    text-shadow: 0 0 46px rgba(216, 30, 58, 0.5);
+  }
+}
+
+.unmarked-room[data-sounding] > h2 {
+  animation: unmarked-breathe 7s ease-in-out infinite;
+}
+
+/* ============================================================
    Wallpapers
    Pure CSS, no image payload. Replace any of these by pointing
    background-image at a file in /public/wallpapers/.

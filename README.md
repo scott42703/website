@@ -60,20 +60,21 @@ Both papers in `research.ts` are verified against the papers themselves:
 titles, full author lists, venues, years and abstracts. Your own name is
 picked out in bold in each byline.
 
-`pdfPath` is `null` for both, deliberately:
+`pdfPath` is `null` for all three, deliberately:
 
 - The **ICAIIC** paper links to its DOI
   (`10.1109/ICAIIC64266.2025.10920709`) rather than serving a file. The copy
   on disk is the IEEE Xplore *licensed download*, watermarked "Authorized
   licensed use limited to: New Jersey Institute of Technology… Restrictions
   apply." Re-hosting that file publicly would breach the licence.
-- The **HPSR** paper has no DOI printed on it yet, the copy on disk is the
-  un-watermarked camera-ready. IEEE's author policy generally allows posting
-  an accepted version on your own site, but check the copyright form you
-  signed. Add the Xplore link to `publicationUrl` once the proceedings are
-  indexed.
+- The **HPSR** paper links to its DOI (`10.1109/HPSR64165.2025.11038889`).
+  The copy on disk is the un-watermarked camera-ready. IEEE's author policy
+  generally allows posting an accepted version on your own site, but check
+  the copyright form you signed.
+- The **LATINCOM** paper (Kira) links to its DOI
+  (`10.1109/LATINCOM71936.2026.11835834`). There is no copy on disk.
 
-To host either PDF: put it in `public/research/` and set `pdfPath`. A **Read
+To host a PDF: put it in `public/research/` and set `pdfPath`. A **Read
 PDF** button appears on its own.
 
 ### Deliberate privacy defaults
@@ -106,6 +107,13 @@ work, so there is never an inert control on screen.
 Only one player ever sounds at a time. Starting an embed pauses the local
 player, and starting a hosted track pauses the embed, in both directions and
 whichever one you reach for.
+
+The "?" row at the end of All Music opens an unmarked album. Its three tracks run into each
+other, so they are one file, `unmarked.mp3`, and each track carries a
+`segment` saying where it starts and ends. Crossing from one to the next only
+updates the display, the audio never stops. It lives in `hiddenTracks`, apart
+from `tracks`, so it stays out of All Music, the normal queue, and the text
+version of the site.
 
 Audio lives above the window layer, so closing the Music window does not stop
 playback, reopen it and the track is still going, the way it would be on a
