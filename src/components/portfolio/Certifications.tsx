@@ -23,7 +23,7 @@ export function Certifications() {
       <PageHeader
         eyebrow="Certificates"
         title="Industry credentials"
-        description="Fields left blank in the data file are omitted rather than shown empty."
+        description="Certifications and their credential details."
       />
 
       <ul

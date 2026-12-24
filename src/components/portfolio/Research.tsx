@@ -155,7 +155,7 @@ export function Research() {
           items={[
             "A Linux-based, hardware-integrated LLM assistant for Cisco network device management.",
             "An evaluation methodology for measuring prompt efficacy against misconfiguration risk.",
-            "Two peer-reviewed publications produced across an 8-person team.",
+            "Three peer-reviewed IEEE publications from the research program.",
           ]}
         />
       </div>

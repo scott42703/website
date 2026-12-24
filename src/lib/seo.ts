@@ -16,7 +16,7 @@ export const sectionMeta: Record<
   },
   experience: {
     title: "Experience",
-    description: `Professional experience for ${personal.name}: data center operations, IT infrastructure support, and network and AI research.`,
+    description: `Professional experience for ${personal.name}: failure analysis on AMD Helios racks, data center engineering, IT support, and network and AI research.`,
   },
   projects: {
     title: "Projects",
@@ -36,7 +36,7 @@ export const sectionMeta: Record<
   },
   skills: {
     title: "Skills",
-    description: `Technical skills for ${personal.name} across cybersecurity, networking, cloud, operating systems, programming, infrastructure, hardware, and tools.`,
+    description: `Technical skills for ${personal.name} across hardware, infrastructure, networking, cybersecurity, cloud, operating systems, programming, and tools.`,
   },
   contact: {
     title: "Contact",
@@ -67,9 +67,10 @@ export function buildMetadata(section?: string): Metadata {
       personal.name,
       personal.title,
       ...personal.disciplines,
+      "AMD Helios",
+      "GPU switch trays",
+      "hardware engineer",
       "data center engineer",
-      "systems engineer",
-      "network engineer",
       "portfolio",
       "New Jersey",
     ],

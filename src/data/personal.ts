@@ -3,8 +3,13 @@ import type { Personal } from "./types";
 export const personal: Personal = {
   name: "Scott Alessio",
   shortName: "Scott",
-  title: "Computer Engineer",
-  disciplines: ["Cybersecurity", "Cloud", "Infrastructure", "Networking"],
+  title: "Failure Analysis Engineer",
+  disciplines: [
+    "Failure Analysis",
+    "AI Rack Hardware",
+    "Infrastructure",
+    "Networking",
+  ],
   location: "Paramus, NJ",
   email: "scott42703@gmail.com",
 
@@ -19,14 +24,14 @@ export const personal: Personal = {
   resumeFileName: "Scott_Alessio_Resume.pdf",
 
   summary:
-    "Engineer with an M.S. in Cyber Security and Privacy, a B.S. in Computer Engineering, and CompTIA Security+, most recently supporting a 40,000+ server global data center fleet at Bloomberg.",
+    "Failure Analysis Engineer at AMD, working on Helios rack-scale AI systems and specializing in hardware-level failures in the GPU switch trays. B.S. in Computer Engineering, M.S. in Cyber Security and Privacy, and CompTIA Security+.",
 
   bio: [
-    "I work on the physical and logical layers most people never see: the servers, switches, and network paths that everything else runs on top of. At Bloomberg I supported a global, high-availability data center fleet of more than 40,000 multi-vendor x86 servers and enterprise routers and switches across paired production sites.",
-    "My background is deliberately full-stack in the infrastructure sense. A B.S. in Computer Engineering gave me the hardware and architecture side, and an M.S. in Cyber Security and Privacy gave me the threat model. In between, I led an eight-person research team at NJIT that built an LLM-driven assistant for Cisco network device operations and published two peer-reviewed papers on prompt efficacy for network environments.",
-    "Day to day I am most at home tracing a fault to its root cause, whether that is a bad DIMM, a Calico policy denial, a firmware regression, or a misconfigured ACL, and then writing the runbook so nobody has to solve it twice.",
+    "I am a Failure Analysis Engineer at AMD, where I work on Helios, AMD's rack-scale AI platform. When a rack fails, my job is to find out why at the hardware level. I specialize in the GPU switch trays, the hardware that ties the GPUs across a rack together.",
+    "A B.S. in Computer Engineering gave me the hardware and architecture side, and an M.S. in Cyber Security and Privacy gave me the systems and network side. At NJIT I led an eight-person research team that built an LLM-driven assistant for Cisco network device operations, and I have co-authored three peer-reviewed papers on prompt efficacy and LLM agents for network environments. Before AMD I worked on server and network hardware in Bloomberg's data centers.",
+    "I am most at home tracing a fault to its root cause, whether that is a bad DIMM, a firmware regression, or a misconfigured ACL, and then writing it up so nobody has to solve it twice.",
   ],
 
   availability:
-    "Available now for systems, infrastructure, network, and security engineering roles across New York City and Northern New Jersey.",
+    "Based in Paramus and working on-site in Secaucus, NJ. Always glad to talk hardware, failure analysis, and AI infrastructure.",
 };

@@ -2,37 +2,52 @@ import type { Role } from "./types";
 
 export const experience: Role[] = [
   {
+    id: "amd",
+    organization: "AMD",
+    position: "Failure Analysis Engineer",
+    employmentType: "Full-time",
+    location: "Secaucus, NJ",
+    startDate: "2026-12",
+    endDate: null,
+    dateLabel: "Dec 2026 - Present",
+    summary:
+      "Analyzing failures in Helios, AMD's rack-scale AI platform, at the hardware level, with a specialty in the GPU switch trays.",
+    responsibilities: [
+      "Analyze failures in Helios racks at the hardware level, isolating faults and tracing them to root cause.",
+      "Specialize in the GPU switch trays, the hardware that connects the GPUs across a rack.",
+    ],
+    technologies: [
+      "AMD Helios",
+      "GPU Switch Trays",
+      "Rack-Scale AI Systems",
+      "Failure Analysis",
+      "Root Cause Analysis",
+    ],
+    accomplishments: [],
+  },
+  {
     id: "bloomberg",
     organization: "Bloomberg L.P.",
-    position: "Data Center Operations Engineer",
+    position: "Data Center Engineer",
     employmentType: "Contract",
     location: "New York, NY & Northern New Jersey",
     startDate: "2026-01",
     endDate: "2026-08",
     dateLabel: "Jan 2026 - Aug 2026",
     summary:
-      "Supported the physical and logical lifecycle of a global, high-availability data center fleet of 40,000+ multi-vendor x86 servers, enterprise routers, and switches across paired production sites.",
+      "Supported a global data center fleet of 40,000+ multi-vendor x86 servers, enterprise routers, and switches.",
     responsibilities: [
-      "Investigated infrastructure and hardware faults in Splunk, building searches across system and network logs to isolate root cause and surface recurring failure patterns across the fleet.",
-      "Performed hardware and OS-level troubleshooting across a multi-vendor server fleet, isolating faults at the component, firmware, and network layer to restore availability within service-level targets.",
-      "Troubleshot pod-to-pod connectivity failures across Kubernetes clusters, tracing east-west traffic paths and inspecting Calico network policy to separate policy denials from node and upstream network faults.",
-      "Executed server and network device installations, migrations, and secure decommissioning under formal change management, maintaining access controls and authoring the runbooks that standardized recurring work.",
-      "Partnered with network, systems, and facilities teams to sustain redundancy and high-availability targets across the fleet.",
+      "Troubleshot servers at the component, firmware, and network layer, using Splunk log analysis to isolate root cause and spot recurring failure patterns.",
+      "Installed, migrated, and decommissioned server and network hardware under formal change management, and wrote runbooks for recurring work.",
     ],
     technologies: [
-      "Splunk",
-      "Kubernetes",
-      "Calico",
-      "Linux",
       "x86 Server Hardware",
+      "Splunk",
+      "Linux",
       "Out-of-Band Management",
-      "Change Management",
       "Enterprise Routing & Switching",
     ],
-    accomplishments: [
-      "Authored runbooks that standardized recurring fleet work and fed the internal knowledge base.",
-      "Isolated recurring failure patterns across a 40,000+ server fleet using Splunk log analysis.",
-    ],
+    accomplishments: [],
   },
   {
     id: "ridgewood-country-club",
@@ -76,7 +91,7 @@ export const experience: Role[] = [
     summary:
       "Led an 8-person research team building LLM-driven automation for Cisco network device operations, from prompt design through hardware integration and evaluation.",
     responsibilities: [
-      "Co-authored and published 2 peer-reviewed papers on prompt engineering efficacy for automated network configuration and troubleshooting.",
+      "Co-authored 3 peer-reviewed IEEE papers on prompt engineering efficacy and LLM agents for automated network configuration.",
       "Engineered a Linux-based, hardware-integrated LLM assistant that automated device management tasks, cutting emergency staffing costs 12% in internal testing.",
       "Directed evaluation methodology, code review, and publication timelines across the team, analyzing results to raise accuracy and reduce misconfiguration risk.",
       "Curated and analyzed key findings to optimize LLM prompts for network configuration tasks.",
@@ -91,7 +106,7 @@ export const experience: Role[] = [
     ],
     accomplishments: [
       "Reduced emergency staffing costs by 12% through automated network issue resolution (internal testing).",
-      "Published 2 peer-reviewed papers with an 8-person research team.",
+      "Published 3 peer-reviewed IEEE papers from the research program.",
     ],
   },
 ];

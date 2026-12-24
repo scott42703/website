@@ -19,7 +19,7 @@ const variants: Record<Variant, string> = {
   default:
     "surface-raised bg-[var(--chrome)] text-[var(--ink)] hover:bg-[var(--chrome-alt)] active:bg-[var(--chrome-deep)]",
   primary:
-    "surface-raised bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110 active:brightness-95",
+    "surface-raised !bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110 active:brightness-95",
   ghost:
     "border border-transparent text-[var(--ink-soft)] hover:bg-[var(--surface-sunken)] hover:text-[var(--ink)]",
 };

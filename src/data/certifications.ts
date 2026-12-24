@@ -6,11 +6,10 @@ export const certifications: Certification[] = [
     name: "CompTIA Security+",
     issuer: "CompTIA",
 
-    // PLACEHOLDER, fill these in and they render automatically.
     // Anything left null is omitted from the UI rather than shown empty.
-    issueDate: null,
-    expirationDate: null,
-    credentialId: null,
+    issueDate: "Jan 2024",
+    expirationDate: "Jan 2027",
+    credentialId: "0GGFQVMRCJ11QJKW",
     verificationUrl: null,
     badgeImage: null,
 
