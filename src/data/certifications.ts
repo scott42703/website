@@ -8,8 +8,8 @@ export const certifications: Certification[] = [
 
     // Anything left null is omitted from the UI rather than shown empty.
     issueDate: "Jan 2024",
-    expirationDate: "Jan 2027",
-    credentialId: "0GGFQVMRCJ11QJKW",
+    expirationDate: null,
+    credentialId: null,
     verificationUrl: null,
     badgeImage: null,
 

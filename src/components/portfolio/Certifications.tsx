@@ -23,7 +23,7 @@ export function Certifications() {
       <PageHeader
         eyebrow="Certificates"
         title="Industry credentials"
-        description="Certifications and their credential details."
+        description="Certifications and what they cover."
       />
 
       <ul
